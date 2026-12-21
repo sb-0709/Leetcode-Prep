@@ -22,12 +22,10 @@ class Solution {
             curr.val = temp;
             prev.next = curr;
             prev = curr;
-            // System.out.println(curr.val);
             curr = new ListNode();
             if(l1 != null && l1.next != null){
                 l1 = l1.next;
                 a = l1.val;
-                // System.out.println(l1.val);
             }
             else{
                 l1 = null;
@@ -36,7 +34,6 @@ class Solution {
             if(l2 != null && l2.next != null){
                 l2 = l2.next;
                 b = l2.val;
-                // System.out.println(l2.val);
             }
             else{
                 l2 = null;
