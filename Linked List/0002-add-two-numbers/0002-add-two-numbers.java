@@ -10,12 +10,14 @@
  */
 class Solution {
     public ListNode addTwoNumbers(ListNode l1, ListNode l2) {
+        
         ListNode prev = new ListNode();
         ListNode curr = new ListNode();
         ListNode head = curr;
         int temp = 0;
         int carry = 0;
         int a = l1.val,b = l2.val;
+        
         while(l1!=null || l2!=null){
             temp = (a + b + carry)%10;
             carry = (a + b+ carry)/10;
@@ -45,6 +47,7 @@ class Solution {
             curr.val = carry;
             prev.next = curr;
         }
+        
         return head;
     }
 }
