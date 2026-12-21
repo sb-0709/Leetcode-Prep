@@ -1,0 +1,41 @@
+name: Sort LeetCode by Topic
+on:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: write
+
+jobs:
+  sort:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move new problem folders into topic directories
+        run: |
+          python3 -c '
+          import os, re, shutil
+
+          for item in os.listdir("."):
+              if os.path.isdir(item) and re.match(r"^\d{4}-", item):
+                  readme = os.path.join(item, "README.md")
+                  topic = "Uncategorized"
+                  if os.path.exists(readme):
+                      text = open(readme, encoding="utf-8").read()
+                      m = re.search(r"topics?/([a-z0-9-]+)", text, re.I)
+                      if m:
+                          topic = m.group(1).replace("-", " ").title()
+                  os.makedirs(topic, exist_ok=True)
+                  dest = os.path.join(topic, item)
+                  if os.path.exists(dest):
+                      shutil.rmtree(dest)
+                  shutil.move(item, dest)
+          '
+      - name: Commit organized folders
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Organize submission by topic"
+          git push
