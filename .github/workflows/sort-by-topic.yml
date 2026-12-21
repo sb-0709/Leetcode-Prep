@@ -77,7 +77,7 @@ jobs:
                   shutil.rmtree(dest)
               shutil.move(src, dest)
               title = slug.replace("-", " ").title()
-              moved.append(f"{title} [{topic}]")
+              moved.append(f"{title}")
 
           if os.path.isdir("Uncategorized") and not os.listdir("Uncategorized"):
               os.rmdir("Uncategorized")
