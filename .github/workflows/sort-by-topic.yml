@@ -28,7 +28,7 @@ jobs:
           import os, re, shutil, json, urllib.request
 
           def get_topic(slug):
-              url = "https://leetcode.com"
+              url = "https://leetcode.com" + "/graphql"
               query = """
               query questionData($titleSlug: String!) {
                 question(titleSlug: $titleSlug) {
@@ -41,7 +41,7 @@ jobs:
                   data=json.dumps({"query": query, "variables": {"titleSlug": slug}}).encode("utf-8"),
                   headers={
                       "Content-Type": "application/json",
-                      "Referer": f"https://leetcode.com{slug}/",
+                      "Referer": "https://leetcode.com" + f"/problems/{slug}/",
                       "User-Agent": "Mozilla/5.0"
                   }
               )
