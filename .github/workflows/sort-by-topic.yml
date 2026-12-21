@@ -6,14 +6,21 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: sort-leetcode
+  cancel-in-progress: true
+
 jobs:
   sort:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
+      - name: Wait for extension to finish rapid commits
+        run: sleep 5
+
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 5
 
       - name: Fetch topic from LeetCode API and organize folders
         run: |
@@ -68,8 +75,10 @@ jobs:
           if os.path.isdir("Uncategorized") and not os.listdir("Uncategorized"):
               os.rmdir("Uncategorized")
 
-          # Revert automatic changes to root README.md
-          subprocess.run(["git", "checkout", "HEAD~1", "--", "README.md"], stderr=subprocess.DEVNULL)
+          # Keep root README.md unchanged by extension commits
+          base = subprocess.check_output(["git", "log", "--author=github-actions", "-n", "1", "--format=%H"]).decode().strip()
+          if base:
+              subprocess.run(["git", "checkout", base, "--", "README.md"], stderr=subprocess.DEVNULL)
           '
 
       - name: Commit organized folders
@@ -78,4 +87,5 @@ jobs:
           git config user.email "github-actions[bot]@https://github.com"
           git add -A
           git diff --cached --quiet || git commit -m "Organize submission by topic"
+          git pull --rebase
           git push
