@@ -87,7 +87,8 @@ jobs:
               f.write("# Leetcode-Prep\n")
 
           # Save custom commit message for the next step
-          msg = f"Add {\", \".join(moved)}" if moved else "Clean up repository"
+          items = ", ".join(moved)
+          msg = f"Add {items}" if moved else "Clean up repository"
           with open("/tmp/commit_msg.txt", "w", encoding="utf-8") as f:
               f.write(msg)
           '
