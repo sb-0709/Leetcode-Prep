@@ -12,26 +12,66 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Move new problem folders into topic directories
+        with:
+          fetch-depth: 2
+
+      - name: Fetch topic from LeetCode API and organize folders
         run: |
           python3 -c '
-          import os, re, shutil
+          import os, re, shutil, json, urllib.request, subprocess
 
+          def get_topic(slug):
+              url = "https://leetcode.com"
+              query = """
+              query questionData($titleSlug: String!) {
+                question(titleSlug: $titleSlug) {
+                  topicTags { name }
+                }
+              }
+              """
+              req = urllib.request.Request(
+                  url,
+                  data=json.dumps({"query": query, "variables": {"titleSlug": slug}}).encode("utf-8"),
+                  headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"}
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=10) as res:
+                      data = json.loads(res.read().decode("utf-8"))
+                      tags = data.get("data", {}).get("question", {}).get("topicTags", [])
+                      if tags:
+                          return tags[0]["name"]
+              except Exception:
+                  pass
+              return "Uncategorized"
+
+          folders_to_sort = []
           for item in os.listdir("."):
               if os.path.isdir(item) and re.match(r"^\d{4}-", item):
-                  readme = os.path.join(item, "README.md")
-                  topic = "Uncategorized"
-                  if os.path.exists(readme):
-                      text = open(readme, encoding="utf-8").read()
-                      m = re.search(r"topics?/([a-z0-9-]+)", text, re.I)
-                      if m:
-                          topic = m.group(1).replace("-", " ").title()
-                  os.makedirs(topic, exist_ok=True)
-                  dest = os.path.join(topic, item)
-                  if os.path.exists(dest):
-                      shutil.rmtree(dest)
-                  shutil.move(item, dest)
+                  folders_to_sort.append((".", item))
+          if os.path.isdir("Uncategorized"):
+              for item in os.listdir("Uncategorized"):
+                  if os.path.isdir(os.path.join("Uncategorized", item)):
+                      folders_to_sort.append(("Uncategorized", item))
+
+          for parent, item in folders_to_sort:
+              slug = re.sub(r"^\d{4}-", "", item)
+              topic = get_topic(slug)
+              if topic == "Uncategorized" and parent == "Uncategorized":
+                  continue
+              os.makedirs(topic, exist_ok=True)
+              src = os.path.join(parent, item)
+              dest = os.path.join(topic, item)
+              if os.path.exists(dest):
+                  shutil.rmtree(dest)
+              shutil.move(src, dest)
+
+          if os.path.isdir("Uncategorized") and not os.listdir("Uncategorized"):
+              os.rmdir("Uncategorized")
+
+          # Revert automatic changes to root README.md
+          subprocess.run(["git", "checkout", "HEAD~1", "--", "README.md"], stderr=subprocess.DEVNULL)
           '
+
       - name: Commit organized folders
         run: |
           git config user.name "github-actions[bot]"
