@@ -47,7 +47,6 @@ class Solution {
             curr.val = carry;
             prev.next = curr;
         }
-        
         return head;
     }
 }
