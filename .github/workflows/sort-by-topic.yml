@@ -88,7 +88,7 @@ jobs:
 
           # Save custom commit message for the next step
           items = ", ".join(moved)
-          msg = f"Add {items}" if moved else "Clean up repository"
+          msg = f"Solved {items}" if moved else "Clean up repository"
           with open("/tmp/commit_msg.txt", "w", encoding="utf-8") as f:
               f.write(msg)
           '
