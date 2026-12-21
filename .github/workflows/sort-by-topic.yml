@@ -64,6 +64,7 @@ jobs:
                   if os.path.isdir(os.path.join("Uncategorized", item)):
                       folders_to_sort.append(("Uncategorized", item))
 
+          moved = []
           for parent, item in folders_to_sort:
               slug = re.sub(r"^\d{4}-", "", item)
               topic = get_topic(slug)
@@ -75,6 +76,8 @@ jobs:
               if os.path.exists(dest):
                   shutil.rmtree(dest)
               shutil.move(src, dest)
+              title = slug.replace("-", " ").title()
+              moved.append(f"{title} [{topic}]")
 
           if os.path.isdir("Uncategorized") and not os.listdir("Uncategorized"):
               os.rmdir("Uncategorized")
@@ -82,6 +85,11 @@ jobs:
           # Always keep root README.md clean
           with open("README.md", "w", encoding="utf-8") as f:
               f.write("# Leetcode-Prep\n")
+
+          # Save custom commit message for the next step
+          msg = f"Add {\", \".join(moved)}" if moved else "Clean up repository"
+          with open("/tmp/commit_msg.txt", "w", encoding="utf-8") as f:
+              f.write(msg)
           '
 
       - name: Commit organized folders
@@ -89,6 +97,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
           git add -A
-          git diff --cached --quiet || git commit -m "Organize submission by topic"
+          git diff --cached --quiet || git commit -F /tmp/commit_msg.txt
           git pull --rebase
           git push
