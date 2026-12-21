@@ -25,7 +25,7 @@ jobs:
       - name: Fetch topic from LeetCode API and organize folders
         run: |
           python3 -c '
-          import os, re, shutil, json, urllib.request, subprocess
+          import os, re, shutil, json, urllib.request
 
           def get_topic(slug):
               url = "https://leetcode.com"
@@ -39,7 +39,11 @@ jobs:
               req = urllib.request.Request(
                   url,
                   data=json.dumps({"query": query, "variables": {"titleSlug": slug}}).encode("utf-8"),
-                  headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"}
+                  headers={
+                      "Content-Type": "application/json",
+                      "Referer": f"https://leetcode.com{slug}/",
+                      "User-Agent": "Mozilla/5.0"
+                  }
               )
               try:
                   with urllib.request.urlopen(req, timeout=10) as res:
@@ -75,10 +79,9 @@ jobs:
           if os.path.isdir("Uncategorized") and not os.listdir("Uncategorized"):
               os.rmdir("Uncategorized")
 
-          # Keep root README.md unchanged by extension commits
-          base = subprocess.check_output(["git", "log", "--author=github-actions", "-n", "1", "--format=%H"]).decode().strip()
-          if base:
-              subprocess.run(["git", "checkout", base, "--", "README.md"], stderr=subprocess.DEVNULL)
+          # Always keep root README.md clean
+          with open("README.md", "w", encoding="utf-8") as f:
+              f.write("# Leetcode-Prep\n")
           '
 
       - name: Commit organized folders
