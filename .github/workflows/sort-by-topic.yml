@@ -57,7 +57,7 @@ jobs:
 
           folders_to_sort = []
           for item in os.listdir("."):
-              if os.path.isdir(item) and re.match(r"^\d{4}-", item):
+              if os.path.isdir(item) and re.match(r"^\d+-", item):
                   folders_to_sort.append((".", item))
           if os.path.isdir("Uncategorized"):
               for item in os.listdir("Uncategorized"):
@@ -66,7 +66,7 @@ jobs:
 
           moved = []
           for parent, item in folders_to_sort:
-              slug = re.sub(r"^\d{4}-", "", item)
+              slug = re.sub(r"^\d+-", "", item)
               topic = get_topic(slug)
               if topic == "Uncategorized" and parent == "Uncategorized":
                   continue
