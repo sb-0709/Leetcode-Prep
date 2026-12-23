@@ -82,6 +82,14 @@ jobs:
           if os.path.isdir("Uncategorized") and not os.listdir("Uncategorized"):
               os.rmdir("Uncategorized")
 
+          # Remove README.md from all topic/problem subfolders (keeps root README.md)
+          for root, dirs, files in os.walk("."):
+              if root == "." or root.startswith("./.git"):
+                  continue
+              if "README.md" in files:
+                  os.remove(os.path.join(root, "README.md"))
+
+
           # Always keep root README.md clean
           with open("README.md", "w", encoding="utf-8") as f:
               f.write("# Leetcode-Prep\n")
