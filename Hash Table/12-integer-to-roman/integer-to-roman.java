@@ -15,27 +15,27 @@ class Solution {
         hm.put(4, "IV");
         hm.put(1, "I");
 
-        String roman = "";
-        int digit = 0;
+        StringBuilder roman = new StringBuilder();
+        int digit = 1;
         int rem = 0, i = 0, x = 0;
 
         while(num!=0){
-            digit = (int)Math.pow(10,i);
             x = num % 10;
             rem = x * digit;
             num = num / 10;
             if(hm.containsKey(rem)){
-                roman = hm.get(rem) + roman;
+                roman.insert(0, hm.get(rem));
             }
             else if(rem> (5 * digit)){
-                roman = hm.get(5*digit) + hm.get(1*digit).repeat(x-5) + roman;
+                roman.insert(0, hm.get(5*digit) + hm.get(1*digit).repeat(x-5));
             }
             else{
-                roman = hm.get(1*digit).repeat(x)+ roman;
+                roman.insert(0, hm.get(1*digit).repeat(x));
             }
+            digit = digit*10;
             i++;
         }
 
-        return roman;
+        return roman.toString();
     }
 }
