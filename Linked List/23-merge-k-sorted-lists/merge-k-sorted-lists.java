@@ -44,11 +44,6 @@ class Solution {
         if(l2!=null){
             temp.next = l2;
         }
-        // ListNode printi = head;
-        // while(printi.next!=null){
-        //     System.out.print(printi.val+" ");
-        //     printi = printi.next;
-        // }
         return head.next;
     }
 }
